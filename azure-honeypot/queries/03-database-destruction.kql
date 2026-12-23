@@ -1,0 +1,11 @@
+// TODO (Karthikey): write this rule yourself.
+//
+// Goal: alert when someone drops a database on the honeypot.
+//
+// Questions to answer before writing it:
+//   1. Which table and column hold the SQL statement?
+//   2. How does a Query line differ from a Connect line in the MySQL log?
+//   3. A Query line has no IP address. How can its connection ID lead to one?
+//   4. What harmless activity could also match?
+//
+// Test: create a throwaway database, drop it, and check that the rule finds it.

@@ -1,4 +1,6 @@
-# Azure VM Setup: practice run before a honeypot
+# Lab 1: Azure VM setup
+
+[Back to the honeypot project](../../README.md)
 
 > **Status:** practice VM only. No logging, detection rules or attack data yet.
 

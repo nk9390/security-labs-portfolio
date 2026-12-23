@@ -1,0 +1,21 @@
+// T0 to T1: time from a MySQL event happening to its log reaching the workspace.
+// STATUS: draft. Run on your own test logins first.
+let MyDevice = "YOUR-VM-NAME";
+MySQLAudit_CL
+| where TimeGenerated > ago(7d)
+| where tostring(split(_ResourceId, "/")[-1]) =~ MyDevice
+| extend T0 = todatetime(extract(@"^(\S+)", 1, RawData)), T1 = ingestion_time()
+| where isnotnull(T0)
+| extend DelaySeconds = datetime_diff("millisecond", T1, T0) / 1000.0
+| summarize Events = count(),
+            MedianSeconds = percentile(DelaySeconds, 50),
+            P95Seconds = percentile(DelaySeconds, 95),
+            MaxSeconds = max(DelaySeconds)
+
+// T1 to T2: run this part separately to get the alert times, then match each
+// alert to the event that triggered it.
+//
+// SecurityAlert
+// | where TimeGenerated > ago(7d)
+// | where AlertName has "YOUR RULE NAME"
+// | project T2 = TimeGenerated, AlertName, StartTime, Entities

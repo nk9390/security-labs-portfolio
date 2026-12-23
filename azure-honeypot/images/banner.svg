@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="340" rx="14" fill="#0D1B2A"/>
+  <text x="64" y="92" fill="#8FB3D9" font-size="22">Azure honeypot with Microsoft Sentinel</text>
+  <text x="64" y="156" fill="#FFFFFF" font-size="54" font-weight="700">How long until I noticed?</text>
+  <line x1="84" y1="238" x2="1116" y2="238" stroke="#35506E" stroke-width="4"/>
+  <line x1="84" y1="238" x2="700" y2="238" stroke="#F2A93B" stroke-width="4"/>
+  <circle cx="84" cy="238" r="13" fill="#F0624D"/>
+  <circle cx="700" cy="238" r="13" fill="#F2A93B"/>
+  <circle cx="1116" cy="238" r="13" fill="#4CC38A"/>
+  <g font-size="22" fill="#FFFFFF" font-weight="600">
+    <text x="70" y="284">Attacker acts</text>
+    <text x="700" y="284" text-anchor="middle">Log arrives</text>
+    <text x="1130" y="284" text-anchor="end">Alert fires</text>
+  </g>
+  <g font-size="18" fill="#8FB3D9">
+    <text x="70" y="310">T0</text>
+    <text x="700" y="310" text-anchor="middle">T1</text>
+    <text x="1130" y="310" text-anchor="end">T2</text>
+  </g>
+</svg>

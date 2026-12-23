@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F0624D"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6CB2FF"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4CC38A"/></marker>
+  </defs>
+  <rect width="1200" height="500" rx="14" fill="#0D1B2A"/>
+
+  <rect x="40" y="150" width="190" height="120" rx="10" fill="#2A1D26" stroke="#F0624D" stroke-width="2"/>
+  <text x="135" y="204" text-anchor="middle" fill="#FFF" font-size="22" font-weight="600">Internet</text>
+  <text x="135" y="234" text-anchor="middle" fill="#F3B5AB" font-size="17">real attackers</text>
+
+  <rect x="350" y="50" width="330" height="320" rx="12" fill="none" stroke="#5B7898" stroke-width="2" stroke-dasharray="7 6"/>
+  <text x="370" y="84" fill="#8FB3D9" font-size="17">Honeypot VM (Windows 11)</text>
+  <rect x="380" y="108" width="270" height="100" rx="10" fill="#16304A" stroke="#6CB2FF" stroke-width="2"/>
+  <text x="515" y="152" text-anchor="middle" fill="#FFF" font-size="21" font-weight="600">MySQL, port 3306</text>
+  <text x="515" y="180" text-anchor="middle" fill="#A9C8E8" font-size="16">fake data, query log on</text>
+  <rect x="380" y="240" width="270" height="100" rx="10" fill="#16304A" stroke="#6CB2FF" stroke-width="2"/>
+  <text x="515" y="284" text-anchor="middle" fill="#FFF" font-size="21" font-weight="600">RDP, port 3389</text>
+  <text x="515" y="312" text-anchor="middle" fill="#A9C8E8" font-size="16">watched by Defender</text>
+
+  <rect x="860" y="108" width="300" height="100" rx="10" fill="#16304A" stroke="#6CB2FF" stroke-width="2"/>
+  <text x="1010" y="152" text-anchor="middle" fill="#FFF" font-size="21" font-weight="600">Microsoft Sentinel</text>
+  <text x="1010" y="180" text-anchor="middle" fill="#A9C8E8" font-size="16">T1: log arrives</text>
+  <rect x="860" y="290" width="300" height="100" rx="10" fill="#14352F" stroke="#4CC38A" stroke-width="2"/>
+  <text x="1010" y="334" text-anchor="middle" fill="#FFF" font-size="21" font-weight="600">Alert and response</text>
+  <text x="1010" y="362" text-anchor="middle" fill="#A8DEC5" font-size="16">T2: rule fires, VM isolated</text>
+
+  <g fill="none" stroke-width="3">
+    <path d="M230 190H300V158H376" stroke="#F0624D" marker-end="url(#r)"/>
+    <path d="M230 230H300V290H376" stroke="#F0624D" marker-end="url(#r)"/>
+    <path d="M650 140H856" stroke="#6CB2FF" marker-end="url(#b)"/>
+    <path d="M650 290H770V180H856" stroke="#6CB2FF" marker-end="url(#b)"/>
+    <path d="M1010 208V286" stroke="#4CC38A" marker-end="url(#g)"/>
+    <path d="M515 370V424" stroke="#F2A93B"/>
+  </g>
+  <text x="290" y="140" text-anchor="middle" fill="#F3B5AB" font-size="16">T0</text>
+  <text x="765" y="126" text-anchor="middle" fill="#A9C8E8" font-size="16">query log</text>
+  <text x="782" y="246" fill="#A9C8E8" font-size="16">Defender</text>
+  <text x="782" y="266" fill="#A9C8E8" font-size="16">events</text>
+  <text x="1026" y="254" fill="#A8DEC5" font-size="16">KQL rules</text>
+  <rect x="380" y="424" width="270" height="44" rx="8" fill="#332815" stroke="#F2A93B" stroke-width="2"/>
+  <text x="515" y="452" text-anchor="middle" fill="#F7D59C" font-size="17">Outbound traffic restricted</text>
+</svg>

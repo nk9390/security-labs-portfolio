@@ -1,0 +1,28 @@
+// Successful remote MySQL logins.
+// STATUS: draft. Test with one wrong and one correct login before exposure.
+// Entity mapping: IP Address = IpAddress, Host HostName = DeviceName
+// Set skip_name_resolve=ON in my.ini, or MySQL may log a hostname instead of an IP.
+let MyDevice = "YOUR-VM-NAME";
+let Lookback = 1h;
+let Logs = MySQLAudit_CL
+    | where TimeGenerated > ago(Lookback)
+    | extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+    | where DeviceName =~ MyDevice
+    | extend EventTime = todatetime(extract(@"^(\S+)", 1, RawData)),
+             ConnectionId = extract(@"^\S+\s+(\d+)\s+Connect", 1, RawData)
+    | where isnotempty(ConnectionId);
+let Denied = Logs
+    | where RawData has "Access denied"
+    | project ConnectionId, DeniedTime = EventTime;
+Logs
+| where RawData !has "Access denied"
+| extend Username = extract(@"Connect\s+([^@\s]*)@", 1, RawData),
+         IpAddress = extract(@"Connect\s+[^@\s]*@(\S+)", 1, RawData)
+| where IpAddress !in ("localhost", "127.0.0.1", "::1")
+// IDs restart with the MySQL service, so the denial must also be close in time.
+| join kind=leftouter Denied on ConnectionId
+| extend WasDenied = isnotnull(DeniedTime) and abs(datetime_diff("second", DeniedTime, EventTime)) <= 30
+| summarize WasDenied = max(toint(WasDenied)) by TimeGenerated, EventTime, DeviceName, ConnectionId, Username, IpAddress
+| where WasDenied == 0
+| project TimeGenerated, EventTime, DeviceName, Username, IpAddress
+| order by EventTime desc

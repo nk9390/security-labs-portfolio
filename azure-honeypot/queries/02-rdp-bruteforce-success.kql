@@ -1,0 +1,24 @@
+// At least 5 failed logons from one IP, followed by a success from the same IP.
+// STATUS: draft. Test against your own failed and successful logons first.
+// Known gap: misses attackers who guess from one IP and log in from another.
+let MyDevice = "YOUR-VM-NAME";
+let Lookback = 1h;
+let MinFailures = 5;
+let Logons = DeviceLogonEvents
+    | where TimeGenerated > ago(Lookback)
+    | where DeviceName startswith MyDevice
+    | where LogonType in ("Network", "RemoteInteractive")
+    | where isnotempty(RemoteIP);
+let Successes = Logons
+    | where ActionType == "LogonSuccess"
+    | project SuccessTime = TimeGenerated, DeviceName, AccountName, LogonType, RemoteIP;
+Logons
+| where ActionType == "LogonFailed"
+| project FailureTime = TimeGenerated, RemoteIP
+| join kind=inner Successes on RemoteIP
+| where FailureTime < SuccessTime
+| summarize Failures = count(), FirstFailure = min(FailureTime)
+    by SuccessTime, DeviceName, AccountName, LogonType, RemoteIP
+| where Failures >= MinFailures
+| extend TimeGenerated = SuccessTime
+| order by SuccessTime desc
