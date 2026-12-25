@@ -1,4 +1,4 @@
-// KQL practice queries, LOG(N) Pacific Cyber Range, 23 December 2026.
+// KQL practice queries, LOG(N) Pacific Cyber Range, December 2026.
 // Each query is separate. Run one at a time.
 
 // 1. Microsoft Entra ID sign-ins for one user (run)
@@ -34,3 +34,9 @@ DeviceLogonEvents
 | where TimeGenerated > ago(1d)
 | where ActionType == "LogonSuccess"
 | project TimeGenerated, DeviceName, AccountName, RemoteIP, LogonType
+
+// 7. Failed logons in the last day, counted for each IP address (run 25 December)
+DeviceLogonEvents
+| where TimeGenerated > ago(1d)
+| where ActionType == "LogonFailed"
+| summarize Attempts = count() by RemoteIP
