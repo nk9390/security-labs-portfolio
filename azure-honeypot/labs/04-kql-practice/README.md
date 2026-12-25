@@ -124,6 +124,12 @@ DeviceLogonEvents
 - [ ] Find IP addresses with several failures followed by a success
 - [ ] Use these queries to build and test the honeypot's Sentinel rules
 
+## Textbook followed
+
+[KQL notes: beginner to industry level (PDF, 26 pages)](../../references/kql-notes-beginner-to-industry.pdf)
+
+These are the study notes I am working through. They cover the basics, security tables, detection queries, common errors and practice questions. They were written with Claude (AI) as a study aid, and their example queries have not all been tested in a live workspace. The queries and findings on this page are from my own lab session.
+
 ## Credit
 
 Done in the LOG(N) Pacific Cyber Range as part of its guided training.

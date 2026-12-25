@@ -116,6 +116,7 @@ labs/       notes from each preparation step
 images/     banner and architecture diagram
 queries/    detection and measurement queries (KQL)
 reports/    incident report
+references/ study notes I am following (KQL textbook, PDF)
 ```
 
 ## Credits
