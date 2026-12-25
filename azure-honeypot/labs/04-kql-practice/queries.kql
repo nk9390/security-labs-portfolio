@@ -1,0 +1,36 @@
+// KQL practice queries, LOG(N) Pacific Cyber Range, 23 December 2026.
+// Each query is separate. Run one at a time.
+
+// 1. Microsoft Entra ID sign-ins for one user (run)
+SigninLogs
+| where UserPrincipalName contains "USER-NAME"
+| project TimeGenerated, UserPrincipalName, UserDisplayName,
+          City = LocationDetails.city,
+          Country = LocationDetails.countryOrRegion
+
+// 2. Who started a virtual machine in Azure (run)
+AzureActivity
+| where OperationNameValue == "MICROSOFT.COMPUTE/VIRTUALMACHINES/START/ACTION"
+| where ActivityStatusValue == "Success"
+| project TimeGenerated, OperationNameValue, Caller, CallerIpAddress, ActivityStatusValue
+
+// 3. Failed logons on machines (run)
+DeviceLogonEvents
+| where ActionType == "LogonFailed"
+| project TimeGenerated, DeviceName, AccountName, RemoteIP, ActionType
+
+// 4. Logon activity for one machine (run)
+DeviceLogonEvents
+| where TimeGenerated > ago(720d)
+| where DeviceName == "vm-final-hacer"
+| project TimeGenerated, AccountName, DeviceName, RemoteIP
+
+// 5. Columns in a table (run)
+DeviceLogonEvents
+| getschema
+
+// 6. Successful logons on machines (NOT RUN YET)
+DeviceLogonEvents
+| where TimeGenerated > ago(1d)
+| where ActionType == "LogonSuccess"
+| project TimeGenerated, DeviceName, AccountName, RemoteIP, LogonType

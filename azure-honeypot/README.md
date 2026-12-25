@@ -34,7 +34,7 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 | 1 | Create a practice VM | Done | [VM setup](labs/01-vm-setup/README.md) |
 | 2 | Restrict access with firewall rules (NSG) | Next | |
 | 3 | Networking and cleanup | To do | |
-| 4 | Telemetry, logging and KQL (SecOps 2) | To do | |
+| 4 | Telemetry, logging and KQL (SecOps 2) | In progress | [KQL practice](labs/04-kql-practice/README.md) |
 | 5 | Sentinel detection rules (SecOps 4) | To do | |
 | 6 | Read the live breach lab and its rules (SecOps 6) | To do | |
 | 7 | Build the honeypot VM and send logs | To do | |
