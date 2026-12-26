@@ -4,9 +4,11 @@
 
 > **Status:** in progress. The VM is being built and has **not** been exposed as a honeypot. The VM's name is covered until the project ends, because it is a live machine.
 
-I created the VM, confirmed that its activity reaches Microsoft Defender, and installed MySQL. Next, I need to record the firewall settings, turn on the MySQL log and send it to Azure.
+The first VM was deleted by the range's automation while MySQL was being set up. Sections 1 to 4 describe that VM. [Section 5](#5-the-vm-was-deleted) explains what happened, and section 6 onwards covers the replacement.
 
 All times are on 26 December 2026.
+
+**First VM (deleted)**
 
 | Step | UTC | IST | Result |
 |---|---|---|---|
@@ -14,11 +16,21 @@ All times are on 26 December 2026.
 | First record in Defender | 06:32 | 12:02 | `Onboarded` |
 | Checked logon events | 06:53 | 12:23 | 0 rows |
 | Checked process events | 06:53 | 12:23 | 116 rows |
-| Limit inbound traffic to my IP | `TODO` | `TODO` | `TODO` |
 | Opened the bait database script in MySQL Workbench | 07:01 | 12:31 | MySQL installed |
+| Both VMs in my resource group deleted | 07:05 | 12:35 | Deleted by `azure-mgmt-compute` |
+
+**Replacement VM (current)**
+
+| Step | UTC | IST | Result |
+|---|---|---|---|
+| Deployment started | 07:21 | 12:51 | VM created |
+| Own network security group attached | 07:24 | 12:54 | Internet traffic denied by default |
+| Defender onboarding script run | 07:30 | 13:00 | Successful |
+| MySQL log collection rule created | 07:31 | 13:01 | Deployed |
+| New VM seen in Defender | `TODO` | `TODO` | `TODO` |
 | Bait data loaded and counted | `TODO` | `TODO` | `TODO` |
-| Turn on the MySQL general log | `TODO` | `TODO` | `TODO` |
-| Send MySQL logs to Log Analytics | `TODO` | `TODO` | `TODO` |
+| MySQL general log turned on | `TODO` | `TODO` | `TODO` |
+| MySQL logs seen in Log Analytics | `TODO` | `TODO` | `TODO` |
 
 ## 1. Create the VM
 
@@ -82,7 +94,7 @@ I installed the Visual C++ package that MySQL needs, then MySQL and MySQL Workbe
 | `payments` | Masked card details | Looks like financial data |
 | `credentials` | App logins | The most attractive target |
 
-The script says it creates about 5,000 customers. **All of the data is fake.**
+The script's notes say it creates about 5,000 customers, but the current version is set to 1,000. **All of the data is fake.**
 
 ![The bait database script in MySQL Workbench](images/05-mysql-bait-script.png)
 
@@ -102,6 +114,48 @@ SHOW VARIABLES LIKE 'general_log%';
 SELECT @@datadir;
 ```
 
+## 5. The VM was deleted
+
+At 07:05 UTC the VM disappeared. The Azure activity log showed that two VMs were deleted at the same moment by `azure-mgmt-compute`, not by my account.
+
+![Activity log showing both VMs deleted](images/06-old-vms-deleted.png)
+
+**Likely cause:** the range allows one VM per student. Its script checks each resource group and deletes every VM if it finds more than one. I had an old test VM as well as the honeypot. The activity log does not state the reason, but the rule matches what happened.
+
+**What I learned:** read the platform rules before building, and check the activity log before guessing. The disk was gone too, so everything on it had to be rebuilt.
+
+## 6. Rebuild with inbound traffic blocked
+
+The replacement went into the same shared network. That network's own rules allow all inbound traffic, because the range is meant for attack practice. A new VM with a public IP is therefore reachable from the internet as soon as it starts. Mine was open for a few minutes before this was noticed.
+
+The fix was a separate network security group on the VM's own network interface. Traffic has to pass both groups, so the default `DenyAllInBound` rule blocks the internet. The shared group was not changed. I connect through Azure Bastion, which still works because it comes from inside the virtual network.
+
+![Inbound rules on the VM's own security group](images/07-own-nsg-deny-inbound.png)
+
+## 7. Connect the new VM to Defender
+
+The Defender service was stopped on the new VM, so the lab's onboarding script was run as administrator.
+
+![Defender onboarding succeeded](images/08-defender-onboarding-script.png)
+
+The script reports success on the VM itself. The real check is whether the VM appears in `DeviceInfo`, which can take up to 30 minutes.
+
+## 8. Collect the MySQL log
+
+A data collection rule tells the Azure Monitor Agent which file to read and where to send it.
+
+| Setting | Value |
+|---|---|
+| Source | Custom text log |
+| File | `C:\ProgramData\MySQL\MySQL Server 8.0\Data\mysql_general.log` |
+| Table | `MySQLAudit_CL` |
+| Record delimiter | Timestamp, ISO 8601 |
+| Destination | `LAW-Cyber-Range` |
+
+The delimiter is a timestamp because a long SQL query can cover several lines. Splitting on each new line would break one query into several records.
+
+![Data collection rule settings](images/09-log-collection-rule.png)
+
 ## Before exposing the VM
 
 - [ ] Logs arrive from both Defender and MySQL
@@ -114,12 +168,14 @@ SELECT @@datadir;
 
 ## Next
 
-- [ ] Limit inbound traffic to my IP
+- [x] Block inbound internet traffic
+- [ ] Confirm the new VM in Defender
 - [ ] Run the logon test and record the delay
-- [x] Install MySQL
+- [ ] Install MySQL on the new VM
 - [ ] Confirm the bait data and turn on the general log
-- [ ] Send the MySQL log to Log Analytics
+- [x] Create the MySQL log collection rule
+- [ ] Confirm MySQL logs arrive in Log Analytics
 
 ## Credit
 
-The steps and the bait database script come from the LOG(N) Pacific Cyber Range guided lab. The checks, notes and mistakes are mine, written up with help from Claude (AI).
+The steps and the bait database script come from the LOG(N) Pacific Cyber Range guided lab. I built the first VM myself. For the replacement, Claude (AI) carried out most of the setup in my browser at my request, and it helped write these notes.
