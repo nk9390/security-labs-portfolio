@@ -28,8 +28,8 @@ All times are on 26 December 2026.
 | Defender onboarding script run | 07:30 | 13:00 | Successful |
 | First record in Defender | 07:30 | 13:00 | `Onboarded` |
 | MySQL log collection rule created | 07:31 | 13:01 | Deployed |
-| Bait data loaded and counted | `TODO` | `TODO` | `TODO` |
-| MySQL general log turned on | `TODO` | `TODO` | `TODO` |
+| Bait data loaded and counted | 07:51 | 13:21 | 1,000 customers, 341 credentials |
+| MySQL general log turned on | 07:51 | 13:21 | Test login and queries recorded |
 | MySQL logs seen in Log Analytics | `TODO` | `TODO` | `TODO` |
 
 ## 1. Create the VM
@@ -103,7 +103,7 @@ The script's notes say it creates about 5,000 customers, but the current version
 - **It gives the trap away.** The first lines say it is for a honeypot. The file must be deleted from the VM before it is exposed.
 - **It contains `DROP DATABASE`.** If it runs again with logging on, it will look like an attacker destroying data. That is a useful false positive to test my detection rule against.
 
-**Checks still to run:**
+**Checks I had planned** (the results for the new VM are in section 9):
 
 ```sql
 USE lnp_corp;
@@ -162,6 +162,37 @@ Creating the rule also installs the agent on the VM. It showed `Provisioning suc
 
 ![Azure Monitor Agent installed](images/10-monitor-agent-installed.png)
 
+## 9. MySQL and bait data on the new VM
+
+MySQL Server 8.0.45 and Workbench were installed with the `Full` setup type. Both installers were checked for a valid Microsoft or Oracle signature first. The bait script then loaded these rows:
+
+| Table | Rows |
+|---|---|
+| `customers` | 1,000 |
+| `orders` | 1,964 |
+| `payments` | 1,964 |
+| `credentials` | 341 |
+
+![Row counts after loading the bait data](images/12-bait-data-loaded.png)
+
+The data was loaded **before** logging was turned on, so thousands of setup queries did not fill the log.
+
+## 10. Turn on the MySQL log
+
+MySQL does not record logins and queries by default. The lab's `my.ini` file turns the general log on and sets a fixed file name, so the collection rule can find it.
+
+**One change to the lab's file:** it named three other log files after the instructor's lab machine. Anyone who got into MySQL could read those names and guess it was a lab, so they now use this VM's name.
+
+![The general log is on](images/13-general-log-on.png)
+
+The `Lost connection` message is expected, because MySQL had just been restarted.
+
+To test the log, one login was made to fail on purpose, followed by a real login and two queries:
+
+![Test entries in the MySQL log](images/14-mysql-log-entries.png)
+
+**Worth knowing for the detection rule:** a failed login writes two `Connect` lines with the same connection number. The first looks like a normal login, and only the second says `Access denied`. A rule that counts every `Connect` line as a success would be wrong.
+
 ## Before exposing the VM
 
 - [ ] Logs arrive from both Defender and MySQL
@@ -177,8 +208,8 @@ Creating the rule also installs the agent on the VM. It showed `Provisioning suc
 - [x] Block inbound internet traffic
 - [x] Confirm the new VM in Defender
 - [ ] Run the logon test and record the delay
-- [ ] Install MySQL on the new VM
-- [ ] Confirm the bait data and turn on the general log
+- [x] Install MySQL on the new VM
+- [x] Confirm the bait data and turn on the general log
 - [x] Create the MySQL log collection rule
 - [ ] Confirm MySQL logs arrive in Log Analytics
 
