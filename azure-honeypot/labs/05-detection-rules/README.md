@@ -2,14 +2,14 @@
 
 [Back to the honeypot project](../../README.md) · [How the VM was built](../07-honeypot-build/README.md)
 
-> **Status:** in progress. The VM logon rule is live. The MySQL query is tested, but its rule is not created yet. The VM is still closed to the internet.
+> **Status:** both rules are enabled. The VM is still closed to the internet, so neither has raised an alert yet.
 
 The rules are written **before** the VM is opened, so that the first real break-in raises an alert.
 
 | Rule | Data source | Alerts on | Status |
 |---|---|---|---|
 | VM logon | `DeviceLogonEvents` | A successful logon as `administrator` or `guest` | **Enabled** |
-| MySQL login | `MySQLAudit_CL` | A successful MySQL login from outside the VM | Query tested, rule not created yet |
+| MySQL login | `MySQLAudit_CL` | A successful MySQL login from outside the VM | **Enabled** |
 
 ## Rule 1: successful logon to the VM
 
@@ -117,11 +117,24 @@ A test version with the same logic was run against the login lines created while
 
 The failed login was not counted as a success, and my own login was recognised but would not raise an alert. An outside login has not been tested yet, because the VM is still closed.
 
-### Still to do
+### The rule
 
-- [ ] Create the MySQL rule
-- [ ] Confirm that both rules are enabled before the VM is opened
+It uses the same schedule and incident settings as the VM logon rule.
+
+![MySQL rule settings](images/05-mysql-rule-settings.png)
+
+## Known limits
+
+- **Only successful logins raise an alert.** Failed guesses are kept in the logs, but they do not create incidents.
+- **Late logs could be missed.** Both rules check the last 10 minutes. When the log was first set up, MySQL entries took about seven minutes to appear.
+- **Neither rule has fired on a real event yet.** The queries were tested, but the full path from login to incident will first be proven after the VM is opened.
+
+## Next
+
+- [x] Create both rules
+- [ ] Check that both are still enabled just before the VM is opened
+- [ ] Record the time of the first incident
 
 ## Credit
 
-The queries come from the LOG(N) Pacific Cyber Range guided lab. I ran the VM logon query and created its rule. Claude (AI) adjusted and tested the MySQL query and helped write these notes.
+The queries come from the LOG(N) Pacific Cyber Range guided lab. I ran the VM logon query and created both rules. Claude (AI) adjusted and tested the MySQL query and helped write these notes.
