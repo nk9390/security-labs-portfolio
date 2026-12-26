@@ -8,7 +8,7 @@ The rules are written **before** the VM is opened, so that the first real break-
 
 | Rule | Data source | Alerts on | Status |
 |---|---|---|---|
-| VM logon | `DeviceLogonEvents` | A successful logon as `administrator` or `guest` | Query tested on the lab's example VM |
+| VM logon | `DeviceLogonEvents` | A successful logon as `administrator` or `guest` | Query ready, 0 rows on my VM as expected |
 | MySQL login | `MySQLAudit_CL` | A successful MySQL login | `TODO` |
 
 ## Rule 1: successful logon to the VM
@@ -43,9 +43,17 @@ I first ran the query with the example device name from the lab guide. It return
 
 **What I learned:** check the device name and the dates before trusting a result. If a rule were saved with the wrong name, it would watch someone else's machine and stay silent about mine.
 
+### Second run: my VM
+
+![No results for my VM](images/02-vm-logon-query-my-vm.png)
+
+With my own VM name, the query returned 0 rows. That is the clean baseline: neither account is enabled yet, so nobody can have signed in with them. From here on, any row needs investigating.
+
+An empty result alone does not prove the query works. The first run shows that the same query does find real logons.
+
 ### Still to do
 
-- [ ] Run the query with my own VM name. It should return 0 rows, because neither account is enabled yet
+- [x] Run the query with my own VM name and confirm 0 rows
 - [ ] Create the Sentinel rule
 - [ ] Map the IP address, account and host, so the incident shows them
 
