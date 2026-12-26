@@ -59,8 +59,10 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 ## Architecture
 
 <p align="center">
-  <img src="images/architecture.svg" alt="Internet traffic reaches the honeypot VM; MySQL and Defender logs flow to Sentinel, where rules raise alerts; outbound traffic is restricted" width="100%">
+  <img src="images/architecture.svg" alt="MySQL logs reach Log Analytics through the Azure Monitor Agent, while Defender data takes its own path; Sentinel rules search both" width="100%">
 </p>
+
+MySQL logs and Defender data leave the VM on two separate paths. [Parts, phases and decisions](docs/architecture.md)
 
 Three timestamps matter: **T0** when the attacker acts, **T1** when the log arrives, and **T2** when the alert appears.
 
@@ -114,6 +116,7 @@ Rules I am setting for this project:
 ```
 labs/       notes from each preparation step
 images/     banner and architecture diagram
+docs/       design notes: parts, log paths, phases and decisions
 queries/    detection and measurement queries (KQL)
 reports/    incident report
 references/ study notes I am following (KQL textbook, PDF)
