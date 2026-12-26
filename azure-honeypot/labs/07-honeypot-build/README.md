@@ -4,7 +4,7 @@
 
 > **Status:** in progress. The VM is being built and has **not** been exposed as a honeypot. The VM's name is covered until the project ends, because it is a live machine.
 
-I created the VM and confirmed that its activity reaches Microsoft Defender. Next, I need to lock the firewall, install MySQL and send its logs to Azure.
+I created the VM, confirmed that its activity reaches Microsoft Defender, and installed MySQL. Next, I need to record the firewall settings, turn on the MySQL log and send it to Azure.
 
 All times are on 26 December 2026.
 
@@ -15,7 +15,9 @@ All times are on 26 December 2026.
 | Checked logon events | 06:53 | 12:23 | 0 rows |
 | Checked process events | 06:53 | 12:23 | 116 rows |
 | Limit inbound traffic to my IP | `TODO` | `TODO` | `TODO` |
-| Install MySQL and turn on its log | `TODO` | `TODO` | `TODO` |
+| Opened the bait database script in MySQL Workbench | 07:01 | 12:31 | MySQL installed |
+| Bait data loaded and counted | `TODO` | `TODO` | `TODO` |
+| Turn on the MySQL general log | `TODO` | `TODO` | `TODO` |
 | Send MySQL logs to Log Analytics | `TODO` | `TODO` | `TODO` |
 
 ## 1. Create the VM
@@ -69,9 +71,55 @@ There were 116 process events, the latest about four minutes old. The sensor is 
 
 **How I will test that:** disconnect, enter one wrong password, log in correctly, and check that both events appear.
 
+## 4. Install MySQL and add bait data
+
+I installed the Visual C++ package that MySQL needs, then MySQL and MySQL Workbench. The lab provides a script that builds a fake company database called `lnp_corp`.
+
+| Table | Fake contents | Why it is there |
+|---|---|---|
+| `customers` | Names, emails, addresses | Looks like personal data worth stealing |
+| `orders` | Purchases | Makes the database look used |
+| `payments` | Masked card details | Looks like financial data |
+| `credentials` | App logins | The most attractive target |
+
+The script says it creates about 5,000 customers. **All of the data is fake.**
+
+![The bait database script in MySQL Workbench](images/05-mysql-bait-script.png)
+
+**Two things I noticed in the script**
+
+- **It gives the trap away.** The first lines say it is for a honeypot. The file must be deleted from the VM before it is exposed.
+- **It contains `DROP DATABASE`.** If it runs again with logging on, it will look like an attacker destroying data. That is a useful false positive to test my detection rule against.
+
+**Checks still to run:**
+
+```sql
+USE lnp_corp;
+SHOW TABLES;
+SELECT COUNT(*) FROM customers;
+SELECT COUNT(*) FROM credentials;
+SHOW VARIABLES LIKE 'general_log%';
+SELECT @@datadir;
+```
+
+## Before exposing the VM
+
+- [ ] Logs arrive from both Defender and MySQL
+- [ ] Every rule has fired on my own test
+- [ ] The setup script is deleted, and Downloads and the Recycle Bin are empty
+- [ ] Workbench has no saved password or open script
+- [ ] No real data or reused password is on the VM
+- [ ] I know how to isolate the VM in Defender
+- [ ] The exposure time is written down in UTC
+
 ## Next
 
 - [ ] Limit inbound traffic to my IP
 - [ ] Run the logon test and record the delay
-- [ ] Install MySQL with fake data and turn on the general log
+- [x] Install MySQL
+- [ ] Confirm the bait data and turn on the general log
 - [ ] Send the MySQL log to Log Analytics
+
+## Credit
+
+The steps and the bait database script come from the LOG(N) Pacific Cyber Range guided lab. The checks, notes and mistakes are mine, written up with help from Claude (AI).
