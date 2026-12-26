@@ -37,7 +37,7 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 | 4 | Telemetry, logging and KQL (SecOps 2) | In progress | [KQL practice](labs/04-kql-practice/README.md) |
 | 5 | Sentinel detection rules (SecOps 4) | To do | |
 | 6 | Read the live breach lab and its rules (SecOps 6) | To do | |
-| 7 | Build the honeypot VM and send logs | To do | |
+| 7 | Build the honeypot VM and send logs | In progress | [Build log](labs/07-honeypot-build/README.md) |
 | 8 | Test the rules with my own logins | To do | |
 | 9 | Expose the server and record the time | To do | |
 | 10 | Investigate, measure the delay and write the report | To do | [Report template](reports/incident-report.md) |
