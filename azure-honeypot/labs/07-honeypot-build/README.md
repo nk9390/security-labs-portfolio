@@ -2,7 +2,7 @@
 
 [Back to the honeypot project](../../README.md) · [Architecture](../../docs/architecture.md)
 
-> **Status:** in progress. The VM is being built and has **not** been exposed as a honeypot. The VM's name is covered until the project ends, because it is a live machine.
+> **Status:** built, with Defender and MySQL logs arriving. The VM has **not** been exposed as a honeypot yet. The VM's name is covered until the project ends, because it is a live machine.
 
 The first VM was deleted by the range's automation while MySQL was being set up. Sections 1 to 4 describe that VM. [Section 5](#5-the-vm-was-deleted) explains what happened, and section 6 onwards covers the replacement.
 
