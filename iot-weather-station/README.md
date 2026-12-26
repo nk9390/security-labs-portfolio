@@ -27,3 +27,9 @@ The sensor uses I2C, so it needs two data wires and power.
 ## Credit
 
 I did this project alone. This README was written with help from Claude (AI) from my slides.
+
+## Photos
+
+![Live dashboard](images/01-dashboard-live.png)
+
+The mobile dashboard shows live temperature, humidity, air pressure and air-quality readings from the BME680. The other photos show the sensor wired to the ESP8266 board over I2C.
