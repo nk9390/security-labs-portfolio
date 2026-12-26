@@ -30,7 +30,7 @@ All times are on 26 December 2026.
 | MySQL log collection rule created | 07:31 | 13:01 | Deployed |
 | Bait data loaded and counted | 07:51 | 13:21 | 1,000 customers, 341 credentials |
 | MySQL general log turned on | 07:51 | 13:21 | Test login and queries recorded |
-| MySQL logs seen in Log Analytics | `TODO` | `TODO` | `TODO` |
+| MySQL logs seen in Log Analytics | 07:58 | 13:28 | 6 test entries, all from this VM |
 
 ## 1. Create the VM
 
@@ -193,9 +193,27 @@ To test the log, one login was made to fail on purpose, followed by a real login
 
 **Worth knowing for the detection rule:** a failed login writes two `Connect` lines with the same connection number. The first looks like a normal login, and only the second says `Access denied`. A rule that counts every `Connect` line as a success would be wrong.
 
+## 11. Confirm the MySQL logs reach Azure
+
+```kql
+MySQLAudit_CL
+| where TimeGenerated > ago(1h)
+| extend VM = tostring(split(_ResourceId, "/")[-1])
+| where VM =~ "YOUR-VM"
+| where RawData has_any ("Connect", "Query")
+| project TimeGenerated, VM, RawData
+| order by TimeGenerated desc
+```
+
+![MySQL log entries in Azure](images/15-mysql-logs-in-azure.png)
+
+The table was empty for the first few minutes. About seven minutes after the test, all six entries were there: two lines for the failed login, one for the real login and three queries.
+
+Every student's MySQL logs share this table, so the VM filter matters. Without it, rows from someone else's machine could look like proof that mine is working.
+
 ## Before exposing the VM
 
-- [ ] Logs arrive from both Defender and MySQL
+- [x] Logs arrive from both Defender and MySQL
 - [ ] Every rule has fired on my own test
 - [ ] The setup script is deleted, and Downloads and the Recycle Bin are empty
 - [ ] Workbench has no saved password or open script
@@ -211,7 +229,7 @@ To test the log, one login was made to fail on purpose, followed by a real login
 - [x] Install MySQL on the new VM
 - [x] Confirm the bait data and turn on the general log
 - [x] Create the MySQL log collection rule
-- [ ] Confirm MySQL logs arrive in Log Analytics
+- [x] Confirm MySQL logs arrive in Log Analytics
 
 ## Credit
 
