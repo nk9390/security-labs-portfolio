@@ -39,7 +39,7 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 | 6 | Read the live breach lab and its rules (SecOps 6) | To do | |
 | 7 | Build the honeypot VM and send logs | Done | [Build log](labs/07-honeypot-build/README.md) |
 | 8 | Test the rules with my own logins | To do | |
-| 9 | Expose the server and record the time | To do | |
+| 9 | Expose the server and record the time | In progress | [Exposure log](labs/09-exposure/README.md) |
 | 10 | Investigate, measure the delay and write the report | To do | [Report template](reports/incident-report.md) |
 
 ## Results
