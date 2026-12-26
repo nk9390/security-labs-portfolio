@@ -44,6 +44,23 @@ One inbound rule on the VM's own security group allows any source to reach any p
 
 Windows has its own firewall as well. When I checked just after opening the network, it was off for the Domain and Private profiles but still on for **Public**, which is the profile this VM uses. All three have to be off.
 
+## 3. Confirm the pipeline before the real breach
+
+Before leaving the VM to real attackers, I tested the exposure myself from my own laptop with a **wrong** password over RDP, so my own rule would not fire.
+
+Two failed sign-ins arrived in `DeviceLogonEvents` within a minute, from my own public IP (covered here):
+
+![Failed RDP logons reaching Defender](images/03-pipeline-confirmed.png)
+
+| What this proves | |
+|---|---|
+| The VM is reachable from the internet | The attempt came from an outside public IP |
+| RDP is open | The connection reached the logon stage |
+| Logging works end to end | VM to Defender in under a minute |
+| The rule is correct | A failed logon did **not** raise an alert |
+
+**For the report:** that source IP is mine, from this test. It must be excluded when the real attacker traffic is analysed, so my own test is not counted as an intrusion.
+
 ## Alerts that are not the attacker
 
 | Alert | Time (UTC) | Cause |
