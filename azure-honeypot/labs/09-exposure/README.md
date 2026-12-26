@@ -2,19 +2,19 @@
 
 [Back to the honeypot project](../../README.md) · [Detection rules](../05-detection-rules/README.md)
 
-> **Status:** in progress. The VM is being weakened but is **still closed to the internet**.
+> **Status:** the network was opened on 26 December 2026. The VM's name and address stay covered while it is live.
 
 The order matters. Both detection rules had to be enabled first, and the "before" evidence has to be collected before the network is opened. All times are on 26 December 2026.
 
 | Step | UTC | IST | Status |
 |---|---|---|---|
 | Both detection rules enabled | 10:58 | 16:28 | Done |
+| Windows accounts and security policy weakened, `gpupdate` run | 11:08 to 11:22 | 16:38 to 16:52 | Done |
 | Weak MySQL account created | 11:37 | 17:07 | Done |
-| Weak Windows accounts and Remote Desktop access | `TODO` | `TODO` | `TODO` |
+| Pre-breach investigation package requested | 11:40 | 17:10 | Submitted |
+| **Network security group opened to the internet** | between 11:52 and 11:53 | between 17:22 and 17:23 | **Open** |
+| Windows Firewall turned off on all profiles | `TODO` | `TODO` | Public profile still on when checked |
 | Setup files deleted from the VM | `TODO` | `TODO` | `TODO` |
-| Pre-breach investigation package downloaded | `TODO` | `TODO` | `TODO` |
-| Windows Firewall turned off | `TODO` | `TODO` | `TODO` |
-| **VM opened to the internet** | `TODO` | `TODO` | `TODO` |
 
 ## 1. Weak MySQL account
 
@@ -35,6 +35,22 @@ FLUSH PRIVILEGES;
 The original `root@localhost` account keeps its strong password, so I can still sign in from the VM if an attacker changes the weak one.
 
 **This is only safe because the VM is a honeypot with fake data.** Never do this on a real server.
+
+## 2. Open the network
+
+One inbound rule on the VM's own security group allows any source to reach any port. Priority 100 is checked first, so it overrides the default `DenyAllInBound` rule. The shared range security group was not changed.
+
+![Inbound rule open to the internet](images/02-nsg-open.png)
+
+Windows has its own firewall as well. When I checked just after opening the network, it was off for the Domain and Private profiles but still on for **Public**, which is the profile this VM uses. All three have to be off.
+
+## Alerts that are not the attacker
+
+| Alert | Time (UTC) | Cause |
+|---|---|---|
+| Startup entry written to a Run key | 07:32 | The Visual C++ installer, during my own setup |
+
+Attackers use the same startup entries to stay on a machine, so this has to be ruled out before the investigation starts.
 
 ## Credit
 
