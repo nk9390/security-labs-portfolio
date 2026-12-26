@@ -26,8 +26,8 @@ All times are on 26 December 2026.
 | Deployment started | 07:21 | 12:51 | VM created |
 | Own network security group attached | 07:24 | 12:54 | Internet traffic denied by default |
 | Defender onboarding script run | 07:30 | 13:00 | Successful |
+| First record in Defender | 07:30 | 13:00 | `Onboarded` |
 | MySQL log collection rule created | 07:31 | 13:01 | Deployed |
-| New VM seen in Defender | `TODO` | `TODO` | `TODO` |
 | Bait data loaded and counted | `TODO` | `TODO` | `TODO` |
 | MySQL general log turned on | `TODO` | `TODO` | `TODO` |
 | MySQL logs seen in Log Analytics | `TODO` | `TODO` | `TODO` |
@@ -138,7 +138,9 @@ The Defender service was stopped on the new VM, so the lab's onboarding script w
 
 ![Defender onboarding succeeded](images/08-defender-onboarding-script.png)
 
-The script reports success on the VM itself. The real check is whether the VM appears in `DeviceInfo`, which can take up to 30 minutes.
+The script reports success on the VM itself. The real check is whether the VM appears in `DeviceInfo`. Four records were there when I queried a few minutes later.
+
+![The new VM in Defender](images/11-new-vm-onboarded.png)
 
 ## 8. Collect the MySQL log
 
@@ -156,6 +158,10 @@ The delimiter is a timestamp because a long SQL query can cover several lines. S
 
 ![Data collection rule settings](images/09-log-collection-rule.png)
 
+Creating the rule also installs the agent on the VM. It showed `Provisioning succeeded` within a few minutes. That proves the agent is installed, not that logs are arriving. The log file only exists once MySQL is running.
+
+![Azure Monitor Agent installed](images/10-monitor-agent-installed.png)
+
 ## Before exposing the VM
 
 - [ ] Logs arrive from both Defender and MySQL
@@ -169,7 +175,7 @@ The delimiter is a timestamp because a long SQL query can cover several lines. S
 ## Next
 
 - [x] Block inbound internet traffic
-- [ ] Confirm the new VM in Defender
+- [x] Confirm the new VM in Defender
 - [ ] Run the logon test and record the delay
 - [ ] Install MySQL on the new VM
 - [ ] Confirm the bait data and turn on the general log
