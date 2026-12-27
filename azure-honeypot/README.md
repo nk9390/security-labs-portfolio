@@ -39,8 +39,8 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 | 6 | Read the live breach lab and its rules (SecOps 6) | To do | |
 | 7 | Build the honeypot VM and send logs | Done | [Build log](labs/07-honeypot-build/README.md) |
 | 8 | Test the rules with my own logins | To do | |
-| 9 | Expose the server and record the time | In progress | [Exposure log](labs/09-exposure/README.md) |
-| 10 | Investigate, measure the delay and write the report | To do | [Report template](reports/incident-report.md) |
+| 9 | Expose the server and record the time | Done | [Exposure log](labs/09-exposure/README.md) |
+| 10 | Investigate the breach and write the report | In progress | [The breach](labs/10-breach/README.md) |
 
 ## Results
 
@@ -73,7 +73,7 @@ Three timestamps matter: **T0** when the attacker acts, **T1** when the log arri
 | 1. Build | Windows 11 VM with all inbound traffic blocked, connected to Defender | `TODO` |
 | 2. Log | MySQL with fake data; query log sent to Sentinel | `TODO` |
 | 3. Detect | Rules written and tested against my own logins | `TODO` |
-| 4. Expose | Credentials weakened, firewall opened, exact time recorded | `TODO` |
+| 4. Expose | Credentials weakened, firewall opened, exact time recorded | Done |
 | 5. Respond | VM isolated once a breach is confirmed | `TODO` |
 | 6. Measure | Delay calculated; missed activity reviewed; rules changed and retested | `TODO` |
 
