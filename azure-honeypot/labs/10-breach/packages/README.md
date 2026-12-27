@@ -12,7 +12,7 @@ It is kept here deliberately as evidence, not as production data.
 
 | Snapshot | When | Why |
 |---|---|---|
-| Pre-breach | 26 Dec 2026 (before the VM was exposed) | Clean baseline |
+| Pre-breach | 26 Dec 2026 (clean baseline, before the overnight breach) | Clean baseline |
 | Post-breach | 27 Dec 2026, 12:18 IST (~19 h after exposure) | Breached state, for comparison |
 
 The before/after pair is what makes the incident report credible: you can diff the
@@ -32,5 +32,5 @@ GitHub's 100 MB per-file limit, it is attached to a **GitHub Release** on this r
 instead (so it stays public as proof without bloating the git history), and linked
 from here.
 
-- Pre-breach package: _add file or Release link_
-- Post-breach package: _add file or Release link_
+- Pre-breach package: [`pre-breach_MDE_Investigation_Package.zip`](pre-breach_MDE_Investigation_Package.zip) — 14 MB, collected 26 Dec 2026
+- Post-breach package: [`post-breach_MDE_Investigation_Package.zip`](post-breach_MDE_Investigation_Package.zip) — collected 27 Dec 2026, 12:18 IST
