@@ -36,12 +36,33 @@ DeviceLogonEvents
 
 These IPs are the first indicators of compromise (IOCs) for the report.
 
-## Still to do (Phase 7 onward)
+## Phase 8: post-breach forensic capture
+
+Before touching anything, I captured a post-breach snapshot of the machine so I'd have a clean before/after pair against the pre-breach package collected earlier. This freezes the evidence even if the box is later reset.
+
+In Defender the VM now stands out as compromised: **High** risk, **Internet facing**, 31 active alerts across 22 cases, and two logged-on accounts over the last 30 days — my own `nori` admin (from setup) and `administrator`, the account the attackers brute-forced.
+
+![Device inventory — one internet-facing, high-risk host](images/02-device-inventory.png)
+
+![Device overview — risk High, internet facing, 31 active alerts](images/03-device-overview.png)
+
+The snapshot was taken from the device page: **Assets → Devices → corp-na01-fs02 → `...` → Collect investigation package**, tagged with a comment so it's easy to tell apart from the pre-breach one.
+
+![Collect investigation package](images/04-collect-package.png)
+
+It then queues in the **Action center**, where it can be downloaded once collection finishes. Taken ~19 hours after the VM was first exposed. (The acting account's tenant ID is redacted below.)
+
+![Action center — package collection submitted](images/05-package-pending.png)
+
+With the forensic package in hand, the next step is to isolate the VM so the attackers are cut off while the investigation and clean-up run.
+
+## Still to do (Phase 7 / 9 / 10)
 
 - [ ] Record the exact first successful login time, for the delay between exposure and breach
 - [ ] See what the attackers did after logging in (processes, files, new accounts)
 - [ ] Check whether MySQL and the fake data were touched
-- [ ] Capture the post-breach investigation package, then isolate the VM
+- [x] Capture the post-breach investigation package
+- [ ] Isolate the VM
 - [ ] Clean up, harden and restore
 - [ ] Write the incident report
 
