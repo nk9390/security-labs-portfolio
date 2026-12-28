@@ -1,0 +1,31 @@
+// Every successful MySQL login since the VM was exposed.
+// Based on the LOG(N) Pacific lab query, edited for my VM. Run on 28 Dec 2026.
+//
+// Change from the lab version: a denied login is matched on connection ID AND IP.
+// MySQL restarts its connection IDs after a reboot, so matching on the ID alone
+// can let an old failure hide a later successful login.
+let MyDevice = "corp-na01-fs02";
+let ServerVulnerableDateTime = todatetime("2026-12-26T11:52:00Z");
+let Connections = MySQLAudit_CL
+    | where TimeGenerated > ServerVulnerableDateTime
+    | extend RawData = replace_string(RawData, "\t", " ")
+    | extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+    | where DeviceName =~ MyDevice
+    | where RawData has "Connect"
+    | extend ConnectionId = extract(@"^\S+\s+(\d+)\s+Connect", 1, RawData),
+             IpAddress = extract(@"(\d+\.\d+\.\d+\.\d+)", 1, RawData)
+    | where isnotempty(IpAddress)
+    | extend Key = strcat(ConnectionId, "|", IpAddress);
+let Failed = Connections
+    | where RawData has "Access denied"
+    | distinct Key;
+Connections
+| where RawData !has "Access denied"
+| where Key !in (Failed)
+| extend Username = extract(@"Connect\s+([^@\s]+)@", 1, RawData)
+| summarize Logins = count(), First = min(TimeGenerated), Last = max(TimeGenerated)
+    by IpAddress, Username
+| order by First asc
+// For one row per login, replace the summarize and order lines with:
+// | project TimeGenerated, DeviceName, Username, IpAddress, RawData
+// | order by TimeGenerated desc

@@ -2,7 +2,7 @@
 
 [Back to the honeypot project](../../README.md) · [Exposure log](../09-exposure/README.md) · [Detection rules](../05-detection-rules/README.md)
 
-> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. Investigation and clean-up still to come.
+> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. The database was ransomed about two and a half hours after exposure. Isolation and clean-up are still to come.
 
 ## What happened overnight
 
@@ -56,11 +56,83 @@ It then queues in the **Action center**, where it can be downloaded once collect
 
 With the forensic package in hand, the next step is to isolate the VM so the attackers are cut off while the investigation and clean-up run.
 
+## Update, 28 Dec 2026: the database was hit first
+
+Checked at about 08:45 IST on 28 December. Times are IST unless marked UTC. The screenshots show IST, except the ransom timeline, which is in UTC.
+
+### Time from exposure to break-in
+
+The network was opened at about 17:22 IST (11:52 UTC) on 26 December.
+
+| Event | IST | UTC | After exposure |
+|---|---|---|---|
+| First successful MySQL login | 26 Dec, 19:50 | 26 Dec, 14:20 | about 2 h 28 min |
+| Fake database `lnp_corp` deleted | 26 Dec, 19:52 | 26 Dec, 14:22 | about 2 h 30 min |
+| First successful Windows login from the internet | 27 Dec, 04:23 | 26 Dec, 22:53 | about 11 h |
+| First remote desktop session | 27 Dec, 09:18 | 27 Dec, 03:48 | about 16 h |
+
+### The ransom attack
+
+`64.89.163.139` signed in as the weak `root` account and did the following in about two minutes:
+
+1. Created a database called `RECOVER_YOUR_DATA` and left a ransom note in it.
+2. Ran `SELECT *` on all four tables in the fake `lnp_corp` database: `credentials`, `customers`, `orders` and `payments`.
+3. Deleted `lnp_corp` and the two MySQL sample databases, `sakila` and `world`.
+4. Left the ransom note again, removed the `root` account's privileges and sent a `SHUTDOWN` command.
+
+The note asked for 0.0172 bitcoin within 48 hours. Nothing was paid, the attacker was not contacted, and the links were not opened. All the data was fake. The logs show the tables being read, but they cannot show whether a copy was kept.
+
+Five more IP addresses later created the same `RECOVER_YOUR_DATA` database:
+
+![Ransom timeline in UTC](images/08-ransom-timeline.png)
+
+### MySQL logins
+
+Eight outside IP addresses signed in as `root`:
+
+![Successful MySQL logins by IP](images/07-mysql-logins.png)
+
+### New since the last check
+
+Between 27 December, 12:45 IST and the time of this check:
+
+- **MySQL:** `185.242.3.73` came back at 21:03 on 27 December. `64.89.163.164` (00:48) and `64.89.163.165` (03:23) signed in for the first time on 28 December. All three created `RECOVER_YOUR_DATA` again.
+- **Windows:** two new IP addresses guessed the `administrator` password 13 times, and all 13 failed.
+
+![New Windows password guesses](images/06-new-windows-guesses.png)
+
+### Windows logins
+
+![Windows logons for the weakened accounts](images/09-windows-logons.png)
+
+`194.180.48.163` opened a remote desktop session at 09:18 on 27 December. A first look at the programs run by `administrator` covered 30 of 41 program names and showed only normal Windows sign-in activity. The full list still has to be reviewed.
+
+### Did the rules fire?
+
+Yes. Alerts named after both of my rules were raised for this VM:
+
+| Alert | First activity (IST) |
+|---|---|
+| `Cyber-Defense-Final-MySQL` | 26 Dec, 19:52 |
+| `Cyber-Defense-Final-corp-na01-fs02` | 27 Dec, 04:24 |
+
+Other students' rules share the MySQL rule's name, so I still need to open that alert and confirm it came from mine.
+
+![Alerts for the VM](images/10-alerts.png)
+
+### Queries
+
+- [MySQL logins since exposure](../../queries/05-mysql-logins-since-exposure.kql)
+- [MySQL commands since exposure](../../queries/06-mysql-commands-since-exposure.kql)
+- [Windows logons since exposure](../../queries/07-vm-logons-since-exposure.kql)
+
+They are based on the lab's queries. I changed the device name and exposure time, and fixed how failed MySQL logins are matched, because MySQL reuses connection IDs after a restart.
+
 ## Still to do (Phase 7 / 9 / 10)
 
-- [ ] Record the exact first successful login time, for the delay between exposure and breach
-- [ ] See what the attackers did after logging in (processes, files, new accounts)
-- [ ] Check whether MySQL and the fake data were touched
+- [x] Record the exact first successful login time, for the delay between exposure and breach
+- [ ] Finish reviewing the Windows session (processes, files, new accounts)
+- [x] Check whether MySQL and the fake data were touched
 - [x] Capture the post-breach investigation package
 - [ ] Isolate the VM
 - [ ] Clean up, harden and restore

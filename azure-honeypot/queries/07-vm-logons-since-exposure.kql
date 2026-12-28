@@ -1,0 +1,11 @@
+// Windows logons for the two weakened accounts since the VM was exposed.
+// Based on the LOG(N) Pacific lab query, edited for my VM. Run on 28 Dec 2026.
+// Defender cuts device names at 15 characters. This name has 14, so it is not cut.
+let MyDevice = "corp-na01-fs02";
+let ServerVulnerableDateTime = todatetime("2026-12-26T11:52:00Z");
+DeviceLogonEvents
+| where TimeGenerated > ServerVulnerableDateTime
+| where DeviceName =~ MyDevice
+| where AccountName in~ ("administrator", "guest")
+| project TimeGenerated, RemoteIP, AccountName, DeviceName, ActionType, LogonType
+| order by ActionType desc, TimeGenerated asc

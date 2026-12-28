@@ -19,7 +19,7 @@
   <a href="reports/incident-report.md">Incident report</a>
 </p>
 
-> **Status:** building. The server has not been exposed yet, so every `TODO` below is a result I do not have.
+> **Status:** breached and under investigation. Every `TODO` below is a result I do not have yet.
 
 ## The question
 
@@ -46,9 +46,9 @@ The plan is to put a deliberately weak Windows 11 and MySQL server on the intern
 
 | Measure | Result |
 |---|---|
-| Exposed at (UTC) | `TODO` |
+| Exposed at (UTC) | 26 Dec 2026, about 11:52 |
 | Exposure to first login attempt | `TODO` |
-| Exposure to first successful break-in | `TODO` |
+| Exposure to first successful break-in | MySQL: about 2 h 28 min. Windows: about 11 h |
 | Failed logins / unique IP addresses | `TODO` / `TODO` |
 | Attack to log arrival, median and 95th percentile | `TODO` / `TODO` |
 | Attack to alert, median | `TODO` |

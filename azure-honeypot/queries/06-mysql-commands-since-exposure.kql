@@ -1,0 +1,14 @@
+// Every SQL command logged since the VM was exposed.
+// Based on the LOG(N) Pacific lab query, edited for my VM. Run on 28 Dec 2026.
+let MyDevice = "corp-na01-fs02";
+let ServerVulnerableDateTime = todatetime("2026-12-26T11:52:00Z");
+MySQLAudit_CL
+| where TimeGenerated > ServerVulnerableDateTime
+| where RawData has "Query"
+| extend RawData = replace_string(RawData, "\t", " ")
+| extend DeviceName = tostring(split(_ResourceId, "/")[-1])
+| where DeviceName =~ MyDevice
+| extend ActionType = "Query"
+| extend Query = extract(@"\d+ Query\s+(.*)$", 1, RawData)
+| project TimeGenerated, DeviceName, ActionType, Query, RawData
+| order by TimeGenerated desc
