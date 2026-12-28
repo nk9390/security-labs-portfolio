@@ -82,6 +82,10 @@ The network was opened at about 17:22 IST (11:52 UTC) on 26 December.
 
 The note asked for 0.0172 bitcoin within 48 hours. Nothing was paid, the attacker was not contacted, and the links were not opened. All the data was fake. The logs show the tables being read, but they cannot show whether a copy was kept.
 
+I filtered the logged commands down to `DROP DATABASE`. Four databases were deleted in about one second, from 14:22:12 to 14:22:13 UTC, which points to a script and not someone typing. The fourth, `recover_your_data`, was the attacker's own ransom database, which was then created again.
+
+![Four databases dropped in about one second](images/11-databases-dropped.png)
+
 Five more IP addresses later created the same `RECOVER_YOUR_DATA` database:
 
 ![Ransom timeline in UTC](images/08-ransom-timeline.png)
