@@ -2,7 +2,7 @@
 
 [Back to the honeypot project](../../README.md) · [Exposure log](../09-exposure/README.md) · [Detection rules](../05-detection-rules/README.md)
 
-> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. The database was ransomed about two and a half hours after exposure. Isolation and clean-up are still to come.
+> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. The database was ransomed about two and a half hours after exposure. The VM was isolated on 28 December at 10:24 IST. Clean-up is still to come.
 
 ## What happened overnight
 
@@ -80,13 +80,13 @@ The network was opened at about 17:22 IST (11:52 UTC) on 26 December.
 3. Deleted `lnp_corp` and the two MySQL sample databases, `sakila` and `world`.
 4. Left the ransom note again, sent commands to clear the binary logs, then sent commands to remove the `root` account's privileges and shut MySQL down. The shutdown seems to have failed: the attacker connected again five seconds later, and the connection numbers carried on without a reset.
 
-The note asked for 0.0172 bitcoin within 48 hours. Nothing was paid, the attacker was not contacted, and the links were not opened. All the data was fake. The logs show the tables being read, but they cannot show whether a copy was kept.
+The note asked for 0.0172 bitcoin within 48 hours. Nothing was paid and the attacker was not contacted. The page linked in the note was opened to record it as evidence. All the data was fake. The logs show the tables being read, but they cannot show whether a copy was kept.
 
 I filtered the logged commands down to `DROP DATABASE`. Four databases were deleted in about one second, from 14:22:12 to 14:22:13 UTC, which points to a script and not someone typing. The fourth, `recover_your_data`, was the attacker's own ransom database, which was then created again.
 
 ![Four databases dropped in about one second](images/11-databases-dropped.png)
 
-Five more IP addresses later sent the same `CREATE DATABASE` command. **Correction:** I first wrote that they created the database, but this log records commands, not whether they worked. Both times the first attacker created it, a `COMMIT` and a ransom note followed. Nothing followed any of the later six attempts, so they probably failed, most likely because `root` had already lost its privileges. `SHOW GRANTS FOR 'root'@'%'` on the VM would confirm it.
+Five more IP addresses later sent the same `CREATE DATABASE` command. **Correction:** I first wrote that they created the database, but this log records commands, not whether they worked. Both times the first attacker created it, a `COMMIT` and a ransom note followed. Nothing followed any of the later six attempts, so they appear to have failed. The permissions check below supports this: the remote `root` account had no privileges left.
 
 ![Ransom timeline in UTC](images/08-ransom-timeline.png)
 
@@ -136,13 +136,44 @@ Other students' rules share the MySQL rule's name, so I still need to open that 
 
 They are based on the lab's queries. I changed the device name and exposure time, and fixed how failed MySQL logins are matched, because MySQL reuses connection IDs after a restart.
 
+## Phase 8: inside the VM, then isolation
+
+Before isolating the VM, I signed in through Bastion to record what was left.
+
+**The ransom note.** Only the attacker's database and MySQL's own `sys` schema were listed. `lnp_corp`, `sakila` and `world` were gone.
+
+![Ransom note in the database](images/12-ransom-note.png)
+
+The note links to a page with payment instructions and more threats:
+
+![Page linked from the ransom note](images/13-ransom-page.png)
+
+**The remote `root` account.** `GRANT USAGE` means it can sign in but has no privileges, so the attacker's `REVOKE` worked.
+
+![Remote root has no privileges](images/14-root-grants.png)
+
+**Local accounts.** No unexpected accounts were listed. The password change in this screenshot was **mine**, made at about 10:16 IST on 28 December.
+
+![Local accounts on the VM](images/15-local-accounts.png)
+
+**Isolation.** I collected a second post-breach package at 09:48 IST, then isolated the VM.
+
+| | IST | UTC |
+|---|---|---|
+| Exposed | 26 Dec, about 17:22 | 26 Dec, about 11:52 |
+| Isolated | 28 Dec, 10:24:01 | 28 Dec, 04:54:01 |
+
+That is about 41 hours from exposure to isolation, including the time the VM was switched off.
+
+![Isolation applied](images/16-isolation.png)
+
 ## Still to do (Phase 7 / 9 / 10)
 
 - [x] Record the exact first successful login time, for the delay between exposure and breach
 - [ ] Finish reviewing the Windows session (processes, files, new accounts)
 - [x] Check whether MySQL and the fake data were touched
 - [x] Capture the post-breach investigation package
-- [ ] Isolate the VM
+- [x] Isolate the VM
 - [ ] Clean up, harden and restore
 - [ ] Write the incident report
 
