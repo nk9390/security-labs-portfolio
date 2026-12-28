@@ -19,7 +19,7 @@
   <a href="reports/incident-report.md">Incident report</a>
 </p>
 
-> **Status:** breached and under investigation. Every `TODO` below is a result I do not have yet.
+> **Status:** breached, isolated and hardened. The [incident report](reports/incident-report.md) is a draft. Every `TODO` below is a result I do not have yet.
 
 ## The question
 

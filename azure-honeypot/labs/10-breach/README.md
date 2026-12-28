@@ -2,7 +2,7 @@
 
 [Back to the honeypot project](../../README.md) · [Exposure log](../09-exposure/README.md) · [Detection rules](../05-detection-rules/README.md)
 
-> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. The database was ransomed about two and a half hours after exposure. The VM was isolated on 28 December at 10:24 IST. Clean-up is still to come.
+> **Status:** breached. The VM was opened to the internet on 26 Dec 2026 (~17:22 IST) and real attackers logged in overnight. The database was ransomed about two and a half hours after exposure. The VM was isolated on 28 December at 10:24 IST. It has since been cleaned and hardened. A full malware scan is running and the fake data still has to be restored.
 
 ## What happened overnight
 
@@ -167,15 +167,47 @@ That is about 41 hours from exposure to isolation, including the time the VM was
 
 ![Isolation applied](images/16-isolation.png)
 
-## Still to do (Phase 7 / 9 / 10)
+## Phase 9: clean-up and hardening (28 Dec)
+
+| Step | Result |
+|---|---|
+| Open network rule deleted before releasing the VM from isolation | Done |
+| `administrator` deleted, `Guest` disabled | Done |
+| Windows Firewall on for Domain, Private and Public | Done |
+| Remote MySQL `root` account and ransom database removed | Done, about 10:49 IST |
+| `bind-address = 127.0.0.1` set and MySQL restarted | Done |
+| Full malware scan | Started about 11:00 IST, result to be added |
+| Fake data restored | To do |
+
+![Only the default network rules are left](images/17-network-closed.png)
+
+Deleting a connection in MySQL Workbench only removes a shortcut. This check showed the remote `root` account was still there:
+
+![Remote root still present](images/18-mysql-users-before.png)
+
+After removing it and the ransom database:
+
+![MySQL after clean-up](images/19-mysql-cleaned.png)
+
+Final checks. MySQL's main port, 3306, now accepts connections only from the VM itself:
+
+![Firewall, accounts and listening ports](images/20-hardening-checks.png)
+
+The guide says to delete the `bind-address` line. I set it to `127.0.0.1` instead, because without that line MySQL 8.0 listens on every address. Claude (AI) made this change and ran these final checks through my browser.
+
+## Phase 10: report
+
+- [Incident report](../../reports/incident-report.md) ([PDF](../../reports/incident-report.pdf)), currently a draft
+
+## Still to do
 
 - [x] Record the exact first successful login time, for the delay between exposure and breach
-- [ ] Finish reviewing the Windows session (processes, files, new accounts)
+- [x] Review the Windows session (processes, files, new accounts)
 - [x] Check whether MySQL and the fake data were touched
 - [x] Capture the post-breach investigation package
 - [x] Isolate the VM
-- [ ] Clean up, harden and restore
-- [ ] Write the incident report
+- [ ] Restore the fake data and record the malware scan result
+- [ ] Review and finalise the incident report
 
 ## Credit
 
