@@ -1,0 +1,7 @@
+[
+  {
+    "title": "Exposure time",
+    "note": "Put this at the top of a query. It is when the VM was opened to the internet: 26 Dec 2026, 5:22 PM IST. The Z means UTC. Then filter with: | where TimeGenerated > ServerVulnerableDateTime",
+    "query": "let ServerVulnerableDateTime = todatetime(\"2026-12-26T11:52:00Z\");"
+  }
+]
