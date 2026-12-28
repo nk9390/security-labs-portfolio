@@ -3,5 +3,20 @@
     "title": "Exposure time",
     "note": "Put this at the top of a query. It is when the VM was opened to the internet: 26 Dec 2026, 5:22 PM IST. The Z means UTC. Then filter with: | where TimeGenerated > ServerVulnerableDateTime",
     "query": "let ServerVulnerableDateTime = todatetime(\"2026-12-26T11:52:00Z\");"
+  },
+  {
+    "title": "MySQL logins",
+    "note": "Shows who failed and who got into MySQL. It matches on connection number plus IP, because MySQL reuses connection numbers after a restart.",
+    "query": "let MyDevice = \"corp-na01-fs02\";\nlet ServerVulnerableDateTime = todatetime(\"2026-12-26T11:52:00Z\");\nlet Connections = MySQLAudit_CL\n| where TimeGenerated > ServerVulnerableDateTime\n| extend RawData = replace_string(RawData, \"\\t\", \" \")\n| extend DeviceName = tostring(split(_ResourceId, \"/\")[-1])\n| where DeviceName =~ MyDevice\n| where RawData has \"Connect\"\n| extend ConnectionId = extract(@\"^\\S+\\s+(\\d+)\\s+Connect\", 1, RawData)\n| extend UserPart = tostring(split(RawData, \"@\")[0])\n| extend IpPart = tostring(split(RawData, \"@\")[1])\n| extend Username = replace_string(tostring(split(UserPart, \" \")[-1]), \"'\", \"\")\n| extend IpAddress = replace_string(tostring(split(IpPart, \" \")[0]), \"'\", \"\")\n| where isnotempty(IpAddress) and IpAddress != \"localhost\"\n| extend LoginKey = strcat(ConnectionId, \"|\", IpAddress);\nlet FailedConnections = Connections\n| where RawData has \"Access denied\"\n| distinct LoginKey;\nConnections\n| extend ActionType = case(\n    RawData has \"Access denied\", \"LogonFailure\",\n    LoginKey in (FailedConnections), \"Ignore\",\n    \"LogonSuccess\")\n| where ActionType != \"Ignore\"\n| project TimeGenerated, DeviceName, Username, IpAddress, ActionType, RawData\n| order by TimeGenerated desc"
+  },
+  {
+    "title": "MySQL commands",
+    "note": "Shows every SQL command that was sent. It does not show whether the command worked.",
+    "query": "let MyDevice = \"corp-na01-fs02\";\nlet ServerVulnerableDateTime = todatetime(\"2026-12-26T11:52:00Z\");\nMySQLAudit_CL\n| where TimeGenerated > ServerVulnerableDateTime\n| where RawData has \"Query\"\n| extend RawData = replace_string(RawData, \"\\t\", \" \")\n| extend DeviceName = tostring(split(_ResourceId, \"/\")[-1])\n| where DeviceName =~ MyDevice\n| extend ActionType = \"Query\"\n| extend Query = extract(@\"\\d+ Query\\s+(.*)$\", 1, RawData)\n| project TimeGenerated, DeviceName, ActionType, Query, RawData\n| order by TimeGenerated desc"
+  },
+  {
+    "title": "Windows logons",
+    "note": "Shows logons for the two weakened accounts. RemoteInteractive means a remote desktop session.",
+    "query": "let MyDevice = \"corp-na01-fs02\";\nlet ServerVulnerableDateTime = todatetime(\"2026-12-26T11:52:00Z\");\nDeviceLogonEvents\n| where TimeGenerated > ServerVulnerableDateTime\n| where DeviceName =~ MyDevice\n| where AccountName in~ (\"administrator\", \"guest\")\n| project TimeGenerated, RemoteIP, AccountName, DeviceName, ActionType, LogonType\n| order by TimeGenerated desc"
   }
 ]
