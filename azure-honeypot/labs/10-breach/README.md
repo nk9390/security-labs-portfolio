@@ -124,6 +124,10 @@ Other students' rules share the MySQL rule's name, so I still need to open that 
 
 ![Alerts for the VM](images/10-alerts.png)
 
+### AI log analysis
+
+[Prompts and results](ai-log-analysis.md)
+
 ### Queries
 
 - [MySQL logins since exposure](../../queries/05-mysql-logins-since-exposure.kql)
