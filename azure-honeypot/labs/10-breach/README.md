@@ -78,7 +78,7 @@ The network was opened at about 17:22 IST (11:52 UTC) on 26 December.
 1. Created a database called `RECOVER_YOUR_DATA` and left a ransom note in it.
 2. Ran `SELECT *` on all four tables in the fake `lnp_corp` database: `credentials`, `customers`, `orders` and `payments`.
 3. Deleted `lnp_corp` and the two MySQL sample databases, `sakila` and `world`.
-4. Left the ransom note again, removed the `root` account's privileges and sent a `SHUTDOWN` command.
+4. Left the ransom note again, sent commands to clear the binary logs, then sent commands to remove the `root` account's privileges and shut MySQL down. The shutdown seems to have failed: the attacker connected again five seconds later, and the connection numbers carried on without a reset.
 
 The note asked for 0.0172 bitcoin within 48 hours. Nothing was paid, the attacker was not contacted, and the links were not opened. All the data was fake. The logs show the tables being read, but they cannot show whether a copy was kept.
 
@@ -86,7 +86,7 @@ I filtered the logged commands down to `DROP DATABASE`. Four databases were dele
 
 ![Four databases dropped in about one second](images/11-databases-dropped.png)
 
-Five more IP addresses later created the same `RECOVER_YOUR_DATA` database:
+Five more IP addresses later sent the same `CREATE DATABASE` command. **Correction:** I first wrote that they created the database, but this log records commands, not whether they worked. Both times the first attacker created it, a `COMMIT` and a ransom note followed. Nothing followed any of the later six attempts, so they probably failed, most likely because `root` had already lost its privileges. `SHOW GRANTS FOR 'root'@'%'` on the VM would confirm it.
 
 ![Ransom timeline in UTC](images/08-ransom-timeline.png)
 
@@ -100,7 +100,7 @@ Eight outside IP addresses signed in as `root`:
 
 Between 27 December, 12:45 IST and the time of this check:
 
-- **MySQL:** `185.242.3.73` came back at 21:03 on 27 December. `64.89.163.164` (00:48) and `64.89.163.165` (03:23) signed in for the first time on 28 December. All three created `RECOVER_YOUR_DATA` again.
+- **MySQL:** `185.242.3.73` came back at 21:03 on 27 December. `64.89.163.164` (00:48) and `64.89.163.165` (03:23) signed in for the first time on 28 December. All three tried to create `RECOVER_YOUR_DATA` again, probably without success.
 - **Windows:** two new IP addresses guessed the `administrator` password 13 times, and all 13 failed.
 
 ![New Windows password guesses](images/06-new-windows-guesses.png)
